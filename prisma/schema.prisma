@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+  cards     Card[]
+  subscription Subscription?
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id])
+  status    String   // active, cancelled
+  stripeCustomerId String?
+  stripeSubscriptionId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Card {
+  id          String   @id @default(cuid())
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  recipientEmail String
+  recipientName  String
+  intent      String   // congratulations, get-well, thank-you, postcard
+  template    String
+  message     String?
+  mediaUrls   String[] // Array of Vercel Blob URLs
+  uniqueUrl   String   @unique
+  paid        Boolean  @default(false)
+  sent        Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  sentAt      DateTime?
+}
